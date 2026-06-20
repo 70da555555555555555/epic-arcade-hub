@@ -1,159 +1,178 @@
-// 1. Setup our space elements and variables
-const grid = document.getElementById('game-grid');
-const movesDisplay = document.getElementById('moves-count');
-const timeDisplay = document.getElementById('time-count');
-const bestScoreDisplay = document.getElementById('best-score');
-const restartBtn = document.getElementById('restart-btn');
-
-const spaceEmojis = ['🚀', '🛸', '🪐', '👨‍🚀', '👾', '🌟', '🌍', '🛰️', '🚀', '🛸', '🪐', '👨‍🚀', '👾', '🌟', '🌍', '🛰️'];
-
-let flippedCards = [];
-let matchedCount = 0;
-let moves = 0;
-let timeLeft = 60;
-let timerInterval = null;
-let isLockBoard = false;
-let gameActive = false;
-
-// Load the high score from local browser memory right away
-function loadHighScore() {
-    const highScore = localStorage.getItem('spaceMatchHighScore');
-    if (highScore) {
-        bestScoreDisplay.textContent = highScore;
-    } else {
-        bestScoreDisplay.textContent = "-";
-    }
-}
-
-// 2. Initialize the Mission!
-function startMission() {
-    // Clear any active timers
-    clearInterval(timerInterval);
+// 1. Arcade Hub Navigation
+function switchGame(gameType) {
+    document.querySelectorAll('.game-window').forEach(window => {
+        window.classList.add('hidden');
+    });
     
-    grid.innerHTML = ""; 
-    flippedCards = [];
-    matchedCount = 0;
-    moves = 0;
-    timeLeft = 60;
-    isLockBoard = false;
-    gameActive = true;
-    
-    movesDisplay.textContent = moves;
-    timeDisplay.textContent = timeLeft;
-    loadHighScore();
-
-    // Shuffle the cards
-    const shuffledDeck = spaceEmojis.sort(() => 0.5 - Math.random());
-
-    // Generate HTML for cards
-    shuffledDeck.forEach((emoji) => {
-        const card = document.createElement('div');
-        card.classList.add('card');
-        card.dataset.emoji = emoji;
-
-        card.innerHTML = `
-            <div class="card-front">${emoji}</div>
-            <div class="card-back">✨</div>
-        `;
-
-        card.addEventListener('click', flipCard);
-        grid.appendChild(card);
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
     });
 
-    // Start the game clock countdown
-    startTimer();
+    document.getElementById(`game-${gameType}`).classList.remove('hidden');
+
+    const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(gameType));
+    if (clickedBtn) clickedBtn.classList.add('active');
 }
 
-// 3. Countdown Timer Engine
-function startTimer() {
-    timerInterval = setInterval(() => {
-        timeLeft--;
-        timeDisplay.textContent = timeLeft;
+// 2. Laser Duel Logic
+let playerScore = 0;
+let aiScore = 0;
+const weaponEmojis = { laser: '💥', shield: '🛡️', blade: '⚔️' };
 
-        if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            gameActive = false;
-            isLockBoard = true; // Lock everything
-            alert("Mission Failed! 💥 Your ship ran out of fuel. Try again!");
-        }
-    }, 1000);
-}
+function playRPS(playerSelection) {
+    const choices = ['laser', 'shield', 'blade'];
+    const aiSelection = choices[Math.floor(Math.random() * choices.length)];
 
-// 4. Handle Card Flipping Mechanics
-function flipCard() {
-    if (!gameActive || isLockBoard) return;
-    if (this === flippedCards[0]) return;
-    if (this.classList.contains('matched')) return;
+    document.getElementById('player-choice-view').textContent = weaponEmojis[playerSelection];
+    document.getElementById('ai-choice-view').textContent = weaponEmojis[aiSelection];
 
-    this.classList.add('flipped');
-    flippedCards.push(this);
+    const resultText = document.getElementById('round-result');
 
-    if (flippedCards.length === 2) {
-        trackMove();
-        checkForMatch();
-    }
-}
-
-// 5. Match Checking Logic
-function checkForMatch() {
-    const [card1, card2] = flippedCards;
-    const isMatch = card1.dataset.emoji === card2.dataset.emoji;
-
-    if (isMatch) {
-        disableCards();
+    if (playerSelection === aiSelection) {
+        resultText.textContent = "🛡️ Quantum Tie! Beams deflected. 🛡️";
+        resultText.style.color = "#ffff00";
+    } else if (
+        (playerSelection === 'laser' && aiSelection === 'blade') ||
+        (playerSelection === 'shield' && aiSelection === 'laser') ||
+        (playerSelection === 'blade' && aiSelection === 'shield')
+    ) {
+        playerScore++;
+        document.getElementById('player-score').textContent = playerScore;
+        resultText.textContent = "💥 Hull Hit! Player scores a point! 💥";
+        resultText.style.color = "#00ffcc";
     } else {
-        unflipCards();
+        aiScore++;
+        document.getElementById('ai-score').textContent = aiScore;
+        resultText.textContent = "🚨 Warning! AI Defense Grid scores a hit! 🚨";
+        resultText.style.color = "#ff007f";
     }
 }
 
-function disableCards() {
-    flippedCards[0].classList.add('matched');
-    flippedCards[1].classList.add('matched');
+// 3. Cyber Pet Logic
+let vitals = { energy: 100, fuel: 100, joy: 100 };
+let petAlive = true;
+
+setInterval(() => {
+    if (!petAlive) return;
+
+    vitals.energy = Math.max(0, vitals.energy - 4);
+    vitals.fuel = Math.max(0, vitals.fuel - 6);
+    vitals.joy = Math.max(0, vitals.joy - 5);
+
+    updatePetUI();
+    checkPetCondition();
+}, 1500);
+
+function updatePetUI() {
+    const energyBar = document.getElementById('energy-bar');
+    if(!energyBar) return; 
     
-    matchedCount += 2;
-    flippedCards = [];
+    energyBar.style.width = `${vitals.energy}%`;
+    document.getElementById('fuel-bar').style.width = `${vitals.fuel}%`;
+    document.getElementById('joy-bar').style.width = `${vitals.joy}%`;
 
-    // Victory Check!
-    if (matchedCount === spaceEmojis.length) {
-        clearInterval(timerInterval); // Stop the countdown immediately
-        gameActive = false;
+    ['energy-bar', 'fuel-bar', 'joy-bar'].forEach(id => {
+        const fillElement = document.getElementById(id);
+        const currentWidth = parseFloat(fillElement.style.width);
+        if (currentWidth < 30) {
+            fillElement.style.backgroundColor = '#ff007f';
+            fillElement.style.boxShadow = '0 0 8px #ff007f';
+        } else {
+            fillElement.style.backgroundColor = '#00ffcc';
+            fillElement.style.boxShadow = '0 0 8px #00ffcc';
+        }
+    });
+}
 
-        setTimeout(() => {
-            alert(`Mission Accomplished! 🌌 You cleared the grid in ${moves} moves.`);
-            checkAndSaveHighScore();
-        }, 500);
+function checkPetCondition() {
+    const statusMsg = document.getElementById('pet-status-msg');
+    const avatar = document.getElementById('pet-avatar');
+
+    if (vitals.energy <= 0 || vitals.fuel <= 0 || vitals.joy <= 0) {
+        petAlive = false;
+        avatar.textContent = "💥 💀 💥";
+        statusMsg.textContent = "SYSTEM CRASH: CRITICAL FAILURE. REBOOT REQUIRED.";
+        statusMsg.style.color = "#ff007f";
+    } else if (vitals.energy < 30 || vitals.fuel < 30 || vitals.joy < 30) {
+        avatar.textContent = "⚠️ 🤖 ⚠️";
+        statusMsg.textContent = "WARNING: LOW POWER CEILS!";
+        statusMsg.style.color = "#ff007f";
+    } else {
+        avatar.textContent = "🔋 🤖 🔋";
+        statusMsg.textContent = "SYSTEM: OPTIMAL";
+        statusMsg.style.color = "#ffff00";
     }
 }
 
-function unflipCards() {
-    isLockBoard = true;
-
-    setTimeout(() => {
-        flippedCards[0].classList.remove('flipped');
-        flippedCards[1].classList.remove('flipped');
-        flippedCards = [];
-        isLockBoard = false;
-    }, 1000);
-}
-
-function trackMove() {
-    moves++;
-    movesDisplay.textContent = moves;
-}
-
-// 6. High Score Management
-function checkAndSaveHighScore() {
-    const currentHighScore = localStorage.getItem('spaceMatchHighScore');
-    
-    // If no high score exists yet, or if current moves are LESS than the old high score
-    if (!currentHighScore || moves < parseInt(currentHighScore)) {
-        localStorage.setItem('spaceMatchHighScore', moves);
-        alert("🎉 New Galaxy Record! High score updated.");
-        loadHighScore();
+function interactPet(action) {
+    if (!petAlive) {
+        vitals = { energy: 100, fuel: 100, joy: 100 };
+        petAlive = true;
+        updatePetUI();
+        checkPetCondition();
+        return;
     }
+
+    if (action === 'charge') vitals.energy = Math.min(100, vitals.energy + 20);
+    if (action === 'feed') vitals.fuel = Math.min(100, vitals.fuel + 15);
+    if (action === 'play') vitals.joy = Math.min(100, vitals.joy + 25);
+
+    const avatar = document.getElementById('pet-avatar');
+    avatar.style.transform = "scale(1.2)";
+    setTimeout(() => avatar.style.transform = "scale(1)", 200);
+
+    updatePetUI();
+    checkPetCondition();
 }
 
-restartBtn.addEventListener('click', startMission);
+// 4. Synth Drums Logic
+let audioCtx = null;
+const soundFrequencies = {
+    A: { freq: 80, type: 'triangle', duration: 0.4 },  
+    S: { freq: 350, type: 'triangle', duration: 0.15 }, 
+    D: { freq: 800, type: 'square', duration: 0.05 },   
+    F: { freq: 1200, type: 'sawtooth', duration: 0.3 }  
+};
 
-// Boot up the game setup immediately on page load
-startMission();
+function playDrum(key) {
+    const uppercaseKey = key.toUpperCase();
+    if (!soundFrequencies[uppercaseKey]) return;
+
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    const pad = document.getElementById(`pad-${uppercaseKey}`);
+    if (pad) {
+        pad.classList.add('playing');
+        setTimeout(() => pad.classList.remove('playing'), 100);
+    }
+
+    const sound = soundFrequencies[uppercaseKey];
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    osc.type = sound.type;
+    if (uppercaseKey === 'F') {
+        osc.frequency.setValueAtTime(sound.freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + sound.duration);
+    } else {
+        osc.frequency.setValueAtTime(sound.freq, audioCtx.currentTime);
+    }
+
+    gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + sound.duration);
+
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + sound.duration);
+}
+
+window.addEventListener('keydown', (e) => {
+    const keyStr = e.key.toUpperCase();
+    if (['A', 'S', 'D', 'F'].includes(keyStr)) {
+        playDrum(keyStr);
+    }
+});

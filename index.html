@@ -3,25 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Space Matcher Game</title>
+    <title>Epic Arcade Hub</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="game-container">
-        <h1>Cosmic Matcher 🚀</h1>
-        
-        <div class="score-board">
-            <p>⏱️ Time: <span id="time-count">60</span>s</p>
-            <p>Moves: <span id="moves-count">0</span></p>
-            <p>🏆 Best: <span id="best-score">-</span></p>
-        </div>
+    <div class="arcade-container">
+        <header>
+            <h1>⚡ METAVERSE ARCADE HUB ⚡</h1>
+            <p class="subtitle">Select your simulation below</p>
+        </header>
 
-        <div class="control-panel">
-            <button id="restart-btn">Reset Mission</button>
-        </div>
+        <nav class="arcade-tabs">
+            <button class="tab-btn active" onclick="switchGame('rps')">Laser Duel (RPS)</button>
+            <button class="tab-btn" onclick="switchGame('pet')">Cyber Pet 🤖</button>
+            <button class="tab-btn" onclick="switchGame('drums')">Synth Drums 🥁</button>
+        </nav>
 
-        <div class="game-grid" id="game-grid"></div>
+        <main class="arcade-screen">
+            <section id="game-rps" class="game-window">
+                <h2>🛰️ Cosmic Laser Duel</h2>
+                <p class="game-instructions">Choose your weapon to fire at the AI Defense Grid!</p>
+                
+                <div class="score-container">
+                    <div class="score-box">Player: <span id="player-score">0</span></div>
+                    <div class="score-box">AI Grid: <span id="ai-score">0</span></div>
+                </div>
+
+                <div class="battlefield">
+                    <div class="choice-display" id="player-choice-view">❓</div>
+                    <div class="vs-text">VS</div>
+                    <div class="choice-display" id="ai-choice-view">❓</div>
+                </div>
+
+                <h3 id="round-result">Initiate combat system...</h3>
+
+                <div class="weapon-selection">
+                    <button class="weapon-btn" onclick="playRPS('laser')">💥 Laser (Rock)</button>
+                    <button class="weapon-btn" onclick="playRPS('shield')">🛡️ Shield (Paper)</button>
+                    <button class="weapon-btn" onclick="playRPS('blade')">⚔️ Plasma Blade (Scissors)</button>
+                </div>
+            </section>
+
+            <section id="game-pet" class="game-window hidden">
+                <h2>🤖 Cyber Pet Station</h2>
+                <p class="game-instructions">Keep your Cyber-Unit stabilized! If any status drop-cells hit 0%, it crashes.</p>
+                
+                <div class="pet-display">
+                    <div id="pet-avatar">🔋 🤖 🔋</div>
+                    <div id="pet-status-msg">SYSTEM: OPTIMAL</div>
+                </div>
+
+                <div class="vitals-container">
+                    <div class="stat-row">
+                        <span>⚡ Energy:</span>
+                        <div class="bar-frame"><div id="energy-bar" class="bar-fill" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span>🔋 Fuel (Food):</span>
+                        <div class="bar-frame"><div id="fuel-bar" class="bar-fill" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span>🎮 Core Joy:</span>
+                        <div class="bar-frame"><div id="joy-bar" class="bar-fill" style="width: 100%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="pet-controls">
+                    <button class="pet-btn" onclick="interactPet('charge')">⚡ Recharge</button>
+                    <button class="pet-btn" onclick="interactPet('feed')">🔋 Inject Fuel</button>
+                    <button class="pet-btn" onclick="interactPet('play')">🎮 Run Matrix Play</button>
+                </div>
+            </section>
+
+            <section id="game-drums" class="game-window hidden">
+                <h2>🥁 Synth Drum Matrix</h2>
+                <p class="game-instructions">Press the keys on your keyboard or click the pads to fire sub-frequencies!</p>
+                
+                <div class="drum-grid">
+                    <div class="drum-pad" id="pad-A" onclick="playDrum('A')">
+                        <kbd>A</kbd>
+                        <span>BOOM</span>
+                    </div>
+                    <div class="drum-pad" id="pad-S" onclick="playDrum('S')">
+                        <kbd>S</kbd>
+                        <span>CLAP</span>
+                    </div>
+                    <div class="drum-pad" id="pad-D" onclick="playDrum('D')">
+                        <kbd>D</kbd>
+                        <span>HI-HAT</span>
+                    </div>
+                    <div class="drum-pad" id="pad-F" onclick="playDrum('F')">
+                        <kbd>F</kbd>
+                        <span>LASER</span>
+                    </div>
+                </div>
+            </section>
+        </main>
     </div>
 
     <script src="script.js"></script>

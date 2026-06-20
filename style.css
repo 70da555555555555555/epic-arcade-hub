@@ -1,139 +1,296 @@
-/* ==========================================
-   1. Space Theme Reset & Background
-   ========================================== */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Courier New', Courier, monospace;
 }
 
 body {
-    background: radial-gradient(circle, #111827, #030712); /* Deep space cosmic glow */
+    background-color: #0d0e15;
+    background-image: radial-gradient(#1f1b2e 1px, transparent 1px), radial-gradient(#1f1b2e 1px, #0d0e15 1px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    color: #f3f4f6;
-    overflow-x: hidden;
-}
-
-/* ==========================================
-   2. Game Board Layout
-   ========================================== */
-.game-container {
-    text-align: center;
+    color: #00ffcc;
     padding: 20px;
+}
+
+.arcade-container {
+    background: #141526;
+    border: 4px solid #ff007f;
+    box-shadow: 0 0 20px #ff007f, inset 0 0 15px #ff007f;
+    border-radius: 16px;
     width: 100%;
-    max-width: 450px;
+    max-width: 600px;
+    padding: 25px;
+    text-align: center;
 }
 
-h1 {
-    font-size: 2.2rem;
-    margin-bottom: 15px;
-    background: linear-gradient(to right, #a855f7, #3b82f6); /* Purple to blue stardust text */
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+header h1 {
+    font-size: 2rem;
+    color: #ff007f;
+    text-shadow: 0 0 10px #ff007f;
+    margin-bottom: 5px;
 }
 
-/* Score & Reset Controls */
-.score-board {
+.subtitle {
+    color: #00ffcc;
+    text-shadow: 0 0 8px rgba(0, 255, 204, 0.5);
+    font-size: 0.9rem;
+    margin-bottom: 25px;
+}
+
+.arcade-tabs {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 12px 15px;
-    border-radius: 12px;
-    margin-bottom: 15px;
-    font-size: 1rem;
+    gap: 10px;
+    margin-bottom: 25px;
 }
 
-.control-panel {
+.tab-btn {
+    flex: 1;
+    background: #1f203f;
+    border: 2px solid #00ffcc;
+    color: #00ffcc;
+    padding: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover, .tab-btn.active {
+    background: #00ffcc;
+    color: #141526;
+    box-shadow: 0 0 15px #00ffcc;
+}
+
+.arcade-screen {
+    background: #080911;
+    border: 2px solid #3d405b;
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 380px;
+}
+
+.game-window h2 {
+    font-size: 1.4rem;
+    color: #ffff00;
+    text-shadow: 0 0 8px #ffff00;
+    margin-bottom: 10px;
+}
+
+.game-instructions {
+    font-size: 0.85rem;
+    color: #8c92ac;
     margin-bottom: 20px;
 }
 
-#restart-btn {
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
+/* Laser Duel (RPS) */
+.score-container {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+}
+
+.score-box {
+    background: #141526;
+    border: 1px solid #ff007f;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-size: 1.1rem;
     font-weight: bold;
-    transition: transform 0.2s, box-shadow 0.2s;
-    width: 100%;
 }
 
-#restart-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
-}
-
-/* ==========================================
-   3. The 4x4 Grid Matrix
-   ========================================== */
-.game-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 4 Columns */
-    gap: 12px;
-    perspective: 1000px; /* Crucial for 3D card flipping effect */
-}
-
-/* ==========================================
-   4. Card Styling & 3D Flipping Animation
-   ========================================== */
-.card {
-    aspect-ratio: 1; /* Keeps cards perfectly square */
-    position: relative;
-    cursor: pointer;
-    transform-style: preserve-3d;
-    transition: transform 0.4s ease-in-out;
-}
-
-/* When Javascript adds the .flipped class, spin the card over */
-.card.flipped {
-    transform: rotateY(180deg);
-}
-
-/* Front and Back layers of the card */
-.card-front, .card-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden; /* Hides the reverse side during spin */
+.battlefield {
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 30px;
+    margin: 25px 0;
+}
+
+.choice-display {
+    background: #1a1b35;
+    border: 2px dashed #00ffcc;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
     border-radius: 12px;
-    border: 2px solid rgba(255, 255, 255, 0.15);
 }
 
-/* Card Back (What you see before clicking) */
-.card-back {
-    background: #1e1b4b; /* Dark nebula purple */
-    color: #6366f1;
+.vs-text {
+    font-size: 1.5rem;
+    color: #ff007f;
+    font-weight: bold;
+    text-shadow: 0 0 5px #ff007f;
+}
+
+#round-result {
+    margin-bottom: 25px;
+    font-size: 1rem;
+    height: 20px;
+    color: #ffffff;
+}
+
+.weapon-selection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.weapon-btn {
+    background: linear-gradient(135deg, #1f203f, #141526);
+    border: 2px solid #ff007f;
+    color: #ffffff;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    text-align: left;
+    padding-left: 20px;
+    transition: all 0.2s ease;
+}
+
+.weapon-btn:hover {
+    transform: scale(1.02);
+    border-color: #00ffcc;
+    box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+}
+
+/* Cyber Pet */
+.pet-display {
+    background: #141526;
+    border: 2px solid #ffff00;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+#pet-avatar {
+    font-size: 3.5rem;
+    margin-bottom: 10px;
+    transition: transform 0.2s ease;
+}
+
+#pet-status-msg {
+    font-size: 0.9rem;
+    color: #ffff00;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.vitals-container {
+    background: #080911;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.stat-row span {
+    font-size: 0.9rem;
+    width: 110px;
+}
+
+.bar-frame {
+    flex: 1;
+    background: #1f203f;
+    border: 1px solid #3d405b;
+    height: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    background: #00ffcc;
+    height: 100%;
+    width: 100%;
+    box-shadow: 0 0 8px #00ffcc;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.pet-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.pet-btn {
+    flex: 1;
+    background: #141526;
+    border: 2px solid #ffff00;
+    color: #ffffff;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.pet-btn:hover {
+    background: #ffff00;
+    color: #141526;
+    box-shadow: 0 0 12px #ffff00;
+    transform: translateY(-2px);
+}
+
+/* Synth Drums */
+.drum-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.drum-pad {
+    background: #141526;
+    border: 3px solid #00ffcc;
+    box-shadow: 0 0 8px rgba(0, 255, 204, 0.2);
+    border-radius: 12px;
+    padding: 25px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+    transition: all 0.1s ease;
+}
+
+.drum-pad kbd {
     font-size: 1.8rem;
-    box-shadow: inset 0 0 15px rgba(99, 102, 241, 0.3);
+    font-weight: bold;
+    color: #ff007f;
+    text-shadow: 0 0 5px #ff007f;
 }
 
-.card:hover .card-back {
-    border-color: #6366f1;
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+.drum-pad span {
+    font-size: 0.8rem;
+    color: #ffffff;
+    letter-spacing: 1px;
 }
 
-/* Card Front (Revealed Emoji) */
-.card-front {
-    background: linear-gradient(135deg, #1f2937, #111827);
-    font-size: 2.2rem;
-    transform: rotateY(180deg); /* Starts upside down behind the back */
-    border-color: #3b82f6;
+.drum-pad.playing {
+    transform: scale(0.95);
+    border-color: #ff007f;
+    box-shadow: 0 0 20px #ff007f;
+    background: #1f1125;
 }
 
-/* Matched Cards Animation State */
-.card.matched .card-front {
-    border-color: #10b981 !important; /* Glows green on success */
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+.hidden {
+    display: none !important;
 }
