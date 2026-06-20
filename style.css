@@ -1,0 +1,139 @@
+/* ==========================================
+   1. Space Theme Reset & Background
+   ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background: radial-gradient(circle, #111827, #030712); /* Deep space cosmic glow */
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #f3f4f6;
+    overflow-x: hidden;
+}
+
+/* ==========================================
+   2. Game Board Layout
+   ========================================== */
+.game-container {
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    max-width: 450px;
+}
+
+h1 {
+    font-size: 2.2rem;
+    margin-bottom: 15px;
+    background: linear-gradient(to right, #a855f7, #3b82f6); /* Purple to blue stardust text */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* Score & Reset Controls */
+.score-board {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    font-size: 1rem;
+}
+
+.control-panel {
+    margin-bottom: 20px;
+}
+
+#restart-btn {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.2s;
+    width: 100%;
+}
+
+#restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+}
+
+/* ==========================================
+   3. The 4x4 Grid Matrix
+   ========================================== */
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 Columns */
+    gap: 12px;
+    perspective: 1000px; /* Crucial for 3D card flipping effect */
+}
+
+/* ==========================================
+   4. Card Styling & 3D Flipping Animation
+   ========================================== */
+.card {
+    aspect-ratio: 1; /* Keeps cards perfectly square */
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.4s ease-in-out;
+}
+
+/* When Javascript adds the .flipped class, spin the card over */
+.card.flipped {
+    transform: rotateY(180deg);
+}
+
+/* Front and Back layers of the card */
+.card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden; /* Hides the reverse side during spin */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Card Back (What you see before clicking) */
+.card-back {
+    background: #1e1b4b; /* Dark nebula purple */
+    color: #6366f1;
+    font-size: 1.8rem;
+    box-shadow: inset 0 0 15px rgba(99, 102, 241, 0.3);
+}
+
+.card:hover .card-back {
+    border-color: #6366f1;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+}
+
+/* Card Front (Revealed Emoji) */
+.card-front {
+    background: linear-gradient(135deg, #1f2937, #111827);
+    font-size: 2.2rem;
+    transform: rotateY(180deg); /* Starts upside down behind the back */
+    border-color: #3b82f6;
+}
+
+/* Matched Cards Animation State */
+.card.matched .card-front {
+    border-color: #10b981 !important; /* Glows green on success */
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
